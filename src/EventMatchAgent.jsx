@@ -2113,7 +2113,6 @@ function PortadaSinEvento(props) {
               style={{ flex: 1, minWidth: 0, background: T.card, border: "1px solid " + T.borderStrong, borderRadius: 10, color: T.text, padding: "10px 12px", fontSize: 14, outline: "none" }} />
             <button onClick={ir} disabled={!codigo.trim()} style={Object.assign({}, btnStyle(true), { opacity: codigo.trim() ? 1 : 0.5 })}>Entrar</button>
           </div>
-          {proximos && <ProximosEventos datos={proximos} />}
           <div style={{ marginTop: 18, paddingTop: 18, borderTop: "1px solid " + T.border, display: "flex", flexDirection: "column", gap: 10, alignItems: "center" }}>
             <div style={{ fontSize: 14, color: T.text, fontWeight: 700 }}>¿Organizás un evento?</div>
             <div style={{ fontSize: 13, color: T.textSub, lineHeight: 1.5 }}>Escribinos y te armamos el link para que tus asistentes lleguen sabiendo con quién hablar.</div>
@@ -2124,6 +2123,7 @@ function PortadaSinEvento(props) {
               target="_blank" rel="noopener noreferrer"
               style={{ fontSize: 12, color: T.textSub, marginTop: 2 }}>¿Querés que tu marca aparezca acá y en los matches? Sumate como sponsor</a>
           </div>
+          {proximos && <ProximosEventos datos={proximos} />}
           <a href="https://mentorcito.vercel.app/" style={{ fontSize: 12, color: T.textMuted, marginTop: 8 }}>¿Buscás un mentor/a? Hacé tu diagnóstico</a>
           <a href={URL_PRIVACIDAD} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: T.textMuted }}>Política de privacidad</a>
         </div>
