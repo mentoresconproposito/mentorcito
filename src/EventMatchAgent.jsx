@@ -2004,12 +2004,87 @@ var URL_PRIVACIDAD = "https://mentorcito.vercel.app/privacidad#eventos";
 // Se usan solo sus columnas sponsor, sponsor_logo y sponsor_link. Sin esa fila o sin sponsor, la portada queda como antes.
 var CODIGO_SPONSORS_PORTADA = "portada";
 
+// PRÓXIMOS EVENTOS: la misma consulta de "portada" trae la agenda (feed de Agenda Eventos de Negocios ARG
+// + pestaña proximos_eventos del Sheet). Sin eventos, la sección no aparece.
+var MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+var PROXIMOS_VISIBLES = 5;
+
+function hoyISO() {
+  var d = new Date();
+  return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+}
+
+function partesFecha(iso) {
+  return { dia: Number(iso.slice(8, 10)), mes: MESES_CORTOS[Number(iso.slice(5, 7)) - 1] || "" };
+}
+
+// "2 dic" · "30 nov al 1 dic" · "6 al 12 ene"
+function textoFechas(ev) {
+  var a = partesFecha(ev.fecha);
+  if (!ev.fecha_fin || ev.fecha_fin === ev.fecha) return a.dia + " " + a.mes;
+  var b = partesFecha(ev.fecha_fin);
+  return a.mes === b.mes ? a.dia + " al " + b.dia + " " + b.mes : a.dia + " " + a.mes + " al " + b.dia + " " + b.mes;
+}
+
+function ProximosEventos(props) {
+  var [verTodos, setVerTodos] = useState(false);
+  var hoy = hoyISO();
+  var eventos = (props.datos.eventos || []).filter(function(ev) { return ev && ev.titulo && ev.fecha && (ev.fecha_fin || ev.fecha) >= hoy; });
+  if (!eventos.length) return null;
+  var visibles = verTodos ? eventos : eventos.slice(0, PROXIMOS_VISIBLES);
+  return (
+    <div style={{ marginTop: 18, paddingTop: 18, borderTop: "1px solid " + T.border, display: "flex", flexDirection: "column", gap: 10, textAlign: "left" }}>
+      <div style={{ textAlign: "center" }}>
+        <div style={{ fontSize: 14, color: T.text, fontWeight: 700 }}>📅 Próximos eventos de negocios</div>
+        <div style={{ fontSize: 12, color: T.textSub, marginTop: 4, lineHeight: 1.5 }}>Congresos, ferias y networking en Argentina y la región. Tocá uno para ver los detalles.</div>
+      </div>
+      {visibles.map(function(ev, i) {
+        var a = partesFecha(ev.fecha);
+        var hayAhora = ev.fecha <= hoy;
+        var detalle = [ev.lugar, ev.precio, ev.organiza ? "por " + ev.organiza : ""].filter(Boolean).join(" · ");
+        var Caja = ev.link ? "a" : "div";
+        return (
+          <Caja key={i} href={ev.link || undefined} target={ev.link ? "_blank" : undefined} rel={ev.link ? "noopener noreferrer" : undefined}
+            style={{ display: "flex", gap: 12, alignItems: "center", padding: "10px 12px", background: T.card, border: "1px solid " + (ev.destacado ? T.primary + "66" : T.border), borderRadius: 12, textDecoration: "none", color: T.text, boxShadow: T.sombra }}>
+            <div style={{ flexShrink: 0, width: 44, textAlign: "center", borderRadius: 10, padding: "6px 0", background: T.primary + "14", color: T.primary }}>
+              <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.1 }}>{a.dia}</div>
+              <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase" }}>{a.mes}</div>
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              {(ev.destacado || hayAhora) && (
+                <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", color: hayAhora ? T.green : T.primary, marginBottom: 2 }}>{hayAhora ? "En curso" : "Destacado"}</div>
+              )}
+              <div style={{ fontSize: 14, fontWeight: 700, color: T.textWhite, lineHeight: 1.3, overflowWrap: "anywhere" }}>{ev.titulo}</div>
+              <div style={{ fontSize: 12, color: T.textSub, marginTop: 2, lineHeight: 1.4 }}>{textoFechas(ev)}{detalle ? " · " + detalle : ""}</div>
+            </div>
+            {ev.link && <div style={{ flexShrink: 0, fontSize: 14, color: T.textMuted }}>↗</div>}
+          </Caja>
+        );
+      })}
+      {eventos.length > PROXIMOS_VISIBLES && (
+        <button onClick={function() { setVerTodos(!verTodos); }} style={Object.assign({}, btnStyle(false), { alignSelf: "center" })}>
+          {verTodos ? "Ver menos" : "Ver " + (eventos.length - PROXIMOS_VISIBLES) + " eventos más"}
+        </button>
+      )}
+      {props.datos.agenda_url && (
+        <div style={{ fontSize: 11, color: T.textMuted, textAlign: "center", lineHeight: 1.5 }}>
+          Agenda: <a href={props.datos.agenda_url} target="_blank" rel="noopener noreferrer" style={{ color: T.textSub }}>{props.datos.fuente || "ver agenda completa"}</a>. Confirmá fecha y precio en la página de cada evento.
+        </div>
+      )}
+    </div>
+  );
+}
+
 function PortadaSinEvento(props) {
   var [codigo, setCodigo] = useState("");
   var [sponsor, setSponsor] = useState(null);
+  var [proximos, setProximos] = useState(null);
   useEffect(function() {
     fetchEventoInfo(CODIGO_SPONSORS_PORTADA)
-      .then(function(d) { if (d && d.found && d.sponsor && d.sponsor.nombre) setSponsor(d.sponsor); })
+      .then(function(d) {
+        if (d && d.found && d.sponsor && d.sponsor.nombre) setSponsor(d.sponsor);
+        if (d && d.proximos && d.proximos.eventos && d.proximos.eventos.length) setProximos(d.proximos);
+      })
       .catch(function() {});
   }, []);
   function ir() {
@@ -2035,6 +2110,7 @@ function PortadaSinEvento(props) {
               style={{ flex: 1, minWidth: 0, background: T.card, border: "1px solid " + T.borderStrong, borderRadius: 10, color: T.text, padding: "10px 12px", fontSize: 14, outline: "none" }} />
             <button onClick={ir} disabled={!codigo.trim()} style={Object.assign({}, btnStyle(true), { opacity: codigo.trim() ? 1 : 0.5 })}>Entrar</button>
           </div>
+          {proximos && <ProximosEventos datos={proximos} />}
           <div style={{ marginTop: 18, paddingTop: 18, borderTop: "1px solid " + T.border, display: "flex", flexDirection: "column", gap: 10, alignItems: "center" }}>
             <div style={{ fontSize: 14, color: T.text, fontWeight: 700 }}>¿Organizás un evento?</div>
             <div style={{ fontSize: 13, color: T.textSub, lineHeight: 1.5 }}>Escribinos y te armamos el link para que tus asistentes lleguen sabiendo con quién hablar.</div>
