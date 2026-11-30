@@ -2096,10 +2096,13 @@ function PortadaSinEvento(props) {
       <EstilosBase />
       <div style={{ minHeight: "100vh", boxSizing: "border-box", background: T.bg, color: T.text, fontFamily: "'Plus Jakarta Sans', sans-serif", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px 16px " + (sponsor ? 72 : 16) + "px" }}>
         <div style={{ maxWidth: 440, width: "100%", display: "flex", flexDirection: "column", gap: 14, textAlign: "center" }}>
-          <div style={{ fontSize: 40 }}>🤝</div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: T.textWhite, lineHeight: 1.25 }}>Mentorcito para eventos</div>
-          <div style={{ fontSize: 14, color: T.textSub, lineHeight: 1.6 }}>
-            Te ayudamos a saber con quién conversar en un evento según lo que ofrecés y lo que buscás. Para empezar necesitás el link de tu evento: pedíselo a quien lo organiza.
+          <div style={{ fontSize: 52, lineHeight: 1 }}>🤝</div>
+          <h1 style={{ margin: 0, fontSize: "clamp(30px, 8.5vw, 40px)", fontWeight: 800, color: T.textWhite, lineHeight: 1.1, letterSpacing: -0.5 }}>Mentorcito para eventos</h1>
+          <div style={{ fontSize: 17, color: T.text, lineHeight: 1.5, fontWeight: 500 }}>
+            Te ayudamos a saber con quién conversar en un evento según lo que ofrecés y lo que buscás.
+          </div>
+          <div style={{ fontSize: 13, color: T.textSub, lineHeight: 1.5, marginTop: 6 }}>
+            Para empezar necesitás el link de tu evento: pedíselo a quien lo organiza.
           </div>
           {props.error && (
             <div style={{ fontSize: 13, color: T.pink, background: T.pink + "14", border: "1px solid " + T.pink + "44", borderRadius: 10, padding: "10px 12px", lineHeight: 1.5 }}>{props.error}</div>
