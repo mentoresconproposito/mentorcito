@@ -2075,6 +2075,98 @@ function ProximosEventos(props) {
   );
 }
 
+// En celular: una columna (encabezado, código, organizadores, agenda, pie).
+// En desktop (900 px o más): Mentorcito a la izquierda y la agenda a la derecha, en un panel con scroll propio.
+var ESTILOS_PORTADA = [
+  ".portada-grid { width: 100%; max-width: 440px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'agenda' 'resultados' 'pie'; row-gap: 14px; }",
+  ".portada-main { grid-area: main; } .portada-agenda { grid-area: agenda; } .portada-resultados { grid-area: resultados; } .portada-pie { grid-area: pie; }",
+  ".portada-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }",
+  ".portada-res-abajo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }",
+  "@media (min-width: 900px) {",
+  "  .portada-grid { max-width: 1080px; }",
+  "  .portada-grid:not(.con-agenda) { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'resultados' 'pie'; }",
+  "  .portada-grid:not(.con-agenda) .portada-main { max-width: 520px; justify-self: center; }",
+  "  .portada-grid.con-agenda { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'main agenda' 'resultados resultados' 'pie pie'; column-gap: 64px; align-items: center; }",
+  "  .portada-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }",
+  "  .portada-res-abajo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }",
+  "  .portada-resultados > div { margin-top: 24px !important; }",
+  "  .portada-grid.con-agenda .portada-agenda > div { margin-top: 0 !important; border-top: none !important; padding: 24px !important; border-radius: 20px; border: 1px solid var(--portada-borde); background: var(--portada-panel); max-height: calc(100vh - 64px); overflow-y: auto; box-sizing: border-box; }",
+  "}",
+].join("\n");
+
+// RESULTADOS EN EVENTOS REALES (portada). Foto al 1-dic-2026, sacada del Sheet:
+// personas = perfiles únicos del evento; matches = pares 1 a 1 únicos (recalculados con el motor actual);
+// NPS = "¿qué tan probable es que recomiendes usar Mentorcito en otro evento?" (0 a 10).
+// Comentarios: anónimos, solo sobre Mentorcito. Actualizar a mano después de cada evento.
+var RESULTADOS_PORTADA = {
+  personas: 164, matches: 450, nps: 66, respuestasNps: 44, rating: "4,9", calificaciones: 29,
+  eventos: [
+    { nombre: "Velada Emprendedora", organiza: "UTN.LABS", fecha: "17 nov", personas: 73, matches: 255 },
+    { nombre: "SWITCHEAR 26", organiza: "UNAJE", fecha: "12 nov", personas: 36, matches: 79 },
+    { nombre: "Frontier Sessions · Agents at Work", organiza: "Frontier", fecha: "27 nov", personas: 23, matches: 60 },
+    { nombre: "After Emprendedor", organiza: "Mentores con Propósito", fecha: "19 nov", personas: 21, matches: 44 },
+    { nombre: "ConfOps26 REDUX", organiza: "", fecha: "5 nov", personas: 11, matches: 12 },
+  ],
+  comentarios: [
+    { texto: "Fui a muchos eventos y a veces es muy difícil poder llevarte conexiones/contactos, y es más fácil poder romper el hielo.", evento: "Velada Emprendedora" },
+    { texto: "Mentorcito muy útil para los que les cuesta arrancar la conversación con alguien.", evento: "Frontier Sessions" },
+    { texto: "Supremamente innovador, muy buena la estrategia que hay atrás.", evento: "Velada Emprendedora" },
+  ],
+};
+
+function ResultadosPortada() {
+  var r = RESULTADOS_PORTADA;
+  var tiles = [
+    { n: r.eventos.length, t: "eventos" },
+    { n: r.personas, t: "personas" },
+    { n: r.matches, t: "matches 1 a 1" },
+    { n: "+" + r.nps, t: "NPS (" + r.respuestasNps + " respuestas)" },
+  ];
+  return (
+    <div style={{ marginTop: 18, paddingTop: 22, borderTop: "1px solid " + T.border, display: "flex", flexDirection: "column", gap: 16, textAlign: "left" }}>
+      <div style={{ textAlign: "center" }}>
+        <div style={{ fontSize: 18, color: T.textWhite, fontWeight: 800 }}>Mentorcito en eventos reales</div>
+        <div style={{ fontSize: 12, color: T.textSub, marginTop: 4 }}>Cada persona recibe sus matches 1 a 1 según lo que ofrece y lo que busca. Calificación promedio de las charlas: {r.rating} de 5.</div>
+      </div>
+      <div className="portada-tiles">
+        {tiles.map(function(x, i) {
+          return (
+            <div key={i} style={{ background: T.card, border: "1px solid " + T.border, borderRadius: 14, padding: "14px 10px", textAlign: "center", boxShadow: T.sombra }}>
+              <div style={{ fontSize: 26, fontWeight: 800, color: T.primary, lineHeight: 1.1 }}>{x.n}</div>
+              <div style={{ fontSize: 12, color: T.textSub, marginTop: 4, lineHeight: 1.3 }}>{x.t}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="portada-res-abajo">
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {r.eventos.map(function(ev, i) {
+            return (
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", background: T.card, border: "1px solid " + T.border, borderRadius: 10 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: T.textWhite, overflowWrap: "anywhere" }}>{ev.nombre}</div>
+                  <div style={{ fontSize: 11, color: T.textMuted }}>{ev.fecha}{ev.organiza ? " · " + ev.organiza : ""}</div>
+                </div>
+                <div style={{ flexShrink: 0, fontSize: 12, color: T.textSub, textAlign: "right", lineHeight: 1.35 }}>{ev.personas} personas<br />{ev.matches} matches</div>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {r.comentarios.map(function(c, i) {
+            return (
+              <div key={i} style={{ padding: "12px 14px", background: T.highlightBg, borderLeft: "3px solid " + T.primary, borderRadius: 10 }}>
+                <div style={{ fontSize: 13, color: T.text, lineHeight: 1.5, fontStyle: "italic" }}>“{c.texto}”</div>
+                <div style={{ fontSize: 11, color: T.textMuted, marginTop: 4 }}>Asistente de {c.evento}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function PortadaSinEvento(props) {
   var [codigo, setCodigo] = useState("");
   var [sponsor, setSponsor] = useState(null);
@@ -2094,8 +2186,10 @@ function PortadaSinEvento(props) {
   return (
     <>
       <EstilosBase />
+      <style>{ESTILOS_PORTADA}</style>
       <div style={{ minHeight: "100vh", boxSizing: "border-box", background: T.bg, color: T.text, fontFamily: "'Plus Jakarta Sans', sans-serif", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px 16px " + (sponsor ? 72 : 16) + "px" }}>
-        <div style={{ maxWidth: 440, width: "100%", display: "flex", flexDirection: "column", gap: 14, textAlign: "center" }}>
+        <div className={"portada-grid" + (proximos ? " con-agenda" : "")} style={{ "--portada-borde": T.border, "--portada-panel": T.highlightBg }}>
+        <div className="portada-main" style={{ display: "flex", flexDirection: "column", gap: 14, textAlign: "center" }}>
           <div style={{ fontSize: 52, lineHeight: 1 }}>🤝</div>
           <h1 style={{ margin: 0, fontSize: "clamp(30px, 8.5vw, 40px)", fontWeight: 800, color: T.textWhite, lineHeight: 1.1, letterSpacing: -0.5 }}>Mentorcito para eventos</h1>
           <div style={{ fontSize: 17, color: T.text, lineHeight: 1.5, fontWeight: 500 }}>
@@ -2123,9 +2217,13 @@ function PortadaSinEvento(props) {
               target="_blank" rel="noopener noreferrer"
               style={{ fontSize: 12, color: T.textSub, marginTop: 2 }}>¿Querés que tu marca aparezca acá y en los matches? Sumate como sponsor</a>
           </div>
-          {proximos && <ProximosEventos datos={proximos} />}
+        </div>
+        {proximos && <div className="portada-agenda"><ProximosEventos datos={proximos} /></div>}
+        <div className="portada-resultados"><ResultadosPortada /></div>
+        <div className="portada-pie" style={{ display: "flex", flexDirection: "column", gap: 14, alignItems: "center", textAlign: "center" }}>
           <a href="https://mentorcito.vercel.app/" style={{ fontSize: 12, color: T.textMuted, marginTop: 8 }}>¿Buscás un mentor/a? Hacé tu diagnóstico</a>
           <a href={URL_PRIVACIDAD} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: T.textMuted }}>Política de privacidad</a>
+        </div>
         </div>
       </div>
       {sponsor && <SponsorCinta sponsor={sponsor} style={{ position: "fixed", left: 0, right: 0, bottom: 0, paddingBottom: "env(safe-area-inset-bottom)", boxSizing: "content-box" }} />}
