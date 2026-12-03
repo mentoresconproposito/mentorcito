@@ -21,6 +21,7 @@ var MIN_RESCATE_PCT = 30;  // quien queda con menos de MIN_GARANTIZADOS matches 
 var MIN_GARANTIZADOS = 2;
 var MIN_MATCH_PCT = 40;   // por debajo de esto no se sugiere (era 30: los de 30-39% eran relleno del cupo; ahora están "Ver más")
 var WHATSAPP_ORGANIZADORES = "5491170043893"; // mismo número que MentorAgent
+var URL_PLANES = "/eventos/planes"; // página de planes (planes.html); con ?evento= muestra el nombre del evento
 var MAX_MISMO_APORTE = 2;  // variedad: como mucho 2 matches que aporten lo mismo
 var MESA_MIN = 3;
 var MESA_MAX = 6;
@@ -1983,6 +1984,10 @@ function ResultadoAsistente(props) {
 
       {eventoId && <CompartirEvento eventoId={eventoId} nombreEvento={props.nombreEvento} />}
 
+      {eventoId && (
+        <a href={URL_PLANES + "?evento=" + encodeURIComponent(eventoId)} style={{ fontSize: 13, color: T.primary, fontWeight: 600 }}>¿Querés más contactos o sumarte a otros eventos sin ir? Mirá los planes</a>
+      )}
+
       {props.pie || <LinkDiagnostico />}
     </div>
   );
@@ -2207,6 +2212,7 @@ function PortadaSinEvento(props) {
               style={{ flex: 1, minWidth: 0, background: T.card, border: "1px solid " + T.borderStrong, borderRadius: 10, color: T.text, padding: "10px 12px", fontSize: 14, outline: "none" }} />
             <button onClick={ir} disabled={!codigo.trim()} style={Object.assign({}, btnStyle(true), { opacity: codigo.trim() ? 1 : 0.5 })}>Entrar</button>
           </div>
+          <a href={URL_PLANES} style={{ fontSize: 13, color: T.primary, fontWeight: 600 }}>¿No vas al evento? Mirá el pase virtual y los planes</a>
           <div style={{ marginTop: 18, paddingTop: 18, borderTop: "1px solid " + T.border, display: "flex", flexDirection: "column", gap: 10, alignItems: "center" }}>
             <div style={{ fontSize: 14, color: T.text, fontWeight: 700 }}>¿Organizás un evento?</div>
             <div style={{ fontSize: 13, color: T.textSub, lineHeight: 1.5 }}>Escribinos y te armamos el link para que tus asistentes lleguen sabiendo con quién hablar.</div>

@@ -15,6 +15,7 @@ export default defineConfig(() => {
           gestionarmentoria: resolve(__dirname, 'gestionarmentoria.html'),
           miprogreso: resolve(__dirname, 'miprogreso.html'),
           eventos: resolve(__dirname, 'eventos.html'),
+          planes: resolve(__dirname, 'planes.html'),
         },
       },
     },
